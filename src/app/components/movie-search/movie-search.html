@@ -1,0 +1,130 @@
+<div class="movie-search-container">
+  <div class="search-header">
+    <h1>Поиск фильмов</h1>
+    <div class="search-box">
+      <input 
+        type="text" 
+        [formControl]="searchControl" 
+        placeholder="Введите название фильма..."
+        class="search-input"
+      >
+      <button (click)="searchMovies(1)" class="search-button">Поиск</button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading">Загрузка...</div>
+
+  <div *ngIf="error" class="error">{{ error }}</div>
+
+  <div *ngIf="movies.length > 0" class="search-results">
+    <div class="results-info">
+      Найдено фильмов: {{ totalResults }}
+    </div>
+
+    <div class="movies-grid">
+      <div 
+        *ngFor="let movie of movies" 
+        class="movie-card"
+        (click)="showMovieDetails(movie.imdbID)"
+      >
+        <div class="movie-poster">
+          <img 
+            [src]="movie.Poster !== 'N/A' ? movie.Poster : '/assets/no-poster.png'" 
+            [alt]="movie.Title"
+            (error)="movie.Poster = '/assets/no-poster.png'"
+          >
+        </div>
+        <div class="movie-info">
+          <h3 class="movie-title">{{ movie.Title }}</h3>
+          <p class="movie-year">{{ movie.Year }}</p>
+          <p class="movie-type">{{ movie.Type }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="totalPages > 1" class="pagination">
+      <button 
+        (click)="searchMovies(currentPage - 1)" 
+        [disabled]="currentPage === 1"
+        class="page-button"
+      >
+        Назад
+      </button>
+      
+      <button 
+        *ngFor="let page of pages" 
+        (click)="searchMovies(page)"
+        [class.active]="page === currentPage"
+        class="page-button"
+      >
+        {{ page }}
+      </button>
+      
+      <button 
+        (click)="searchMovies(currentPage + 1)" 
+        [disabled]="currentPage === totalPages"
+        class="page-button"
+      >
+        Вперед
+      </button>
+    </div>
+  </div>
+
+  <!-- Детальная информация о фильме с проверкой на null -->
+  <div *ngIf="selectedMovie as movie" class="movie-details-overlay" (click)="closeMovieDetails()">
+  <div class="movie-details" (click)="$event.stopPropagation()">
+    <button class="close-button" (click)="closeMovieDetails()">×</button>
+    
+    <div class="details-content">
+      <div class="details-poster">
+        <img 
+          [src]="movie.Poster !== 'N/A' ? movie.Poster : '/assets/no-poster.png'" 
+          [alt]="movie.Title"
+        >
+      </div>
+      
+      <div class="details-info">
+        <h2>{{ movie.Title }} ({{ movie.Year }})</h2>
+        
+        <div class="details-grid">
+          <div class="detail-item">
+            <strong>Рейтинг:</strong> {{ movie.imdbRating }}/10
+          </div>
+          <div class="detail-item">
+            <strong>Длительность:</strong> {{ movie.Runtime }}
+          </div>
+          <div class="detail-item">
+            <strong>Жанр:</strong> {{ movie.Genre }}
+          </div>
+          <div class="detail-item">
+            <strong>Режиссер:</strong> {{ movie.Director }}
+          </div>
+          <div class="detail-item">
+            <strong>Актеры:</strong> {{ movie.Actors }}
+          </div>
+          <div class="detail-item">
+            <strong>Страна:</strong> {{ movie.Country }}
+          </div>
+          <div class="detail-item">
+            <strong>Язык:</strong> {{ movie.Language }}
+          </div>
+          <div class="detail-item">
+            <strong>Релиз:</strong> {{ movie.Released }}
+          </div>
+        </div>
+        
+        <div class="plot">
+          <strong>Сюжет:</strong>
+          <p>{{ movie.Plot }}</p>
+        </div>
+        
+        <div *ngIf="movie.Ratings && movie.Ratings.length" class="ratings">
+          <strong>Рейтинги:</strong>
+          <div *ngFor="let rating of movie.Ratings" class="rating">
+            {{ rating.Source }}: {{ rating.Value }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
